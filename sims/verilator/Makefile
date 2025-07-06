@@ -69,6 +69,7 @@ HELP_COMPILATION_VARIABLES += \
 "                            'all' if full verilator runtime profiling" \
 "                            'threads' if runtime thread profiling only" \
 "   VERILATOR_THREADS      = how many threads the simulator will use (default 1)" \
+"   VERILATOR_MAKEFLAGS    = flags passed to make when building verilator simulator (default: -j8 VM_PARALLEL_BUILDS=1)" \
 "   USE_FST                = set to '1' to build Verilator simulator to emit FST instead of VCD."
 
 HELP_SIMULATION_VARIABLES += \
@@ -205,11 +206,13 @@ $(model_mk_debug): $(sim_common_files) $(EXTRA_SIM_REQS)
 #########################################################################################
 # invoke make to make verilator sim rules
 #########################################################################################
+VERILATOR_MAKEFLAGS ?= -j8 VM_PARALLEL_BUILDS=1
+
 $(sim): $(model_mk) $(dramsim_lib)
-	$(MAKE) VM_PARALLEL_BUILDS=1 -C $(model_dir) -f V$(TB).mk
+	$(MAKE) $(VERILATOR_MAKEFLAGS) -C $(model_dir) -f V$(TB).mk
 
 $(sim_debug): $(model_mk_debug) $(dramsim_lib)
-	$(MAKE) VM_PARALLEL_BUILDS=1 -C $(model_dir_debug) -f V$(TB).mk
+	$(MAKE) $(VERILATOR_MAKEFLAGS) -C $(model_dir_debug) -f V$(TB).mk
 
 #########################################################################################
 # create a verilator vpd rule

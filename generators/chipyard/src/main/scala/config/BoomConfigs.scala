@@ -25,6 +25,7 @@ class MegaBoomConfig extends Config(
   new chipyard.config.AbstractConfig)
 
 class DualSmallBoomConfig extends Config(
+  new freechips.rocketchip.subsystem.WithInclusiveCache ++       // use Sifive L2 cache
   new boom.common.WithNSmallBooms(2) ++                          // 2 boom cores
   new chipyard.config.AbstractConfig)
 
@@ -53,6 +54,11 @@ class dmiMediumBoomConfig extends Config(
   new boom.common.WithNMediumBooms(1) ++
   new chipyard.config.AbstractConfig)
 
+class DualSmallBoomHuanCunConfig extends Config(
+  new chipyard.config.WithHuanCun ++                             // use HuanCun L2 cache (overrides WithInclusiveCache)
+  new boom.common.WithNSmallBooms(2) ++                          // 2 boom cores
+  new chipyard.config.AbstractConfig)
+
 class dmiMediumBoomCosimConfig extends Config(
   new chipyard.harness.WithCospike ++                            // attach spike-cosim
   new chipyard.config.WithTraceIO ++                             // enable the traceio
@@ -60,3 +66,22 @@ class dmiMediumBoomCosimConfig extends Config(
   new chipyard.config.WithDMIDTM ++                              // have debug module expose a clocked DMI port
   new boom.common.WithNMediumBooms(1) ++
   new chipyard.config.AbstractConfig)
+
+class SimpleHuanCunTestConfig extends Config(
+  new chipyard.config.WithHuanCun ++                             // use HuanCun L2 cache
+  new freechips.rocketchip.subsystem.WithNBigCores(1) ++         // single core for testing
+  new chipyard.config.WithUART ++                               // add a UART
+  new chipyard.config.WithL2TLBs(1024) ++                       // use L2 TLBs
+  new chipyard.config.WithNoSubsystemClockIO ++                 // drive the subsystem diplomatic clocks from ChipTop instead of using implicit clocks
+  new chipyard.config.WithInheritBusFrequencyAssignments ++     // Unspecified clocks within a bus will receive the bus frequency if set
+  new freechips.rocketchip.subsystem.WithNMemoryChannels(1) ++  // Default 1 memory channels
+  new freechips.rocketchip.subsystem.WithClockGateModel ++      // add default EICG_wrapper clock gate model
+  new freechips.rocketchip.subsystem.WithJtagDTM ++             // set the debug module to expose a JTAG port
+  new freechips.rocketchip.subsystem.WithNoMMIOPort ++          // no top-level MMIO master port (overrides default set in rocketchip)
+  new freechips.rocketchip.subsystem.WithNoSlavePort ++         // no top-level MMIO slave port (overrides default set in rocketchip)
+  // NOTE: WithInclusiveCache omitted to avoid conflicts
+  new freechips.rocketchip.subsystem.WithNExtTopInterrupts(0) ++ // no external interrupts
+  new freechips.rocketchip.subsystem.WithDontDriveBusClocksFromSBus ++ // leave the bus clocks undriven by sbus
+  new freechips.rocketchip.subsystem.WithCoherentBusTopology ++  // hierarchical buses including sbus/mbus/pbus/fbus/cbus/l2
+  new freechips.rocketchip.subsystem.WithDTS("ucb-bar,chipyard", Nil) ++ // custom device name for DTS
+  new freechips.rocketchip.system.BaseConfig)                   // "base" rocketchip system
